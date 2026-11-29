@@ -43,7 +43,6 @@ in
           iRememberYou.enable = true;
           messageLoggerEnhanced.enable = true;
           permissionsViewer.enable = true;
-          youtubeAdblock.enable = true;
         };
       };
     };
