@@ -181,8 +181,17 @@ in
       };
     };
 
-    # keep the lapi credentials url in sync with listen_uri
     systemd.services.crowdsec.serviceConfig.ExecStartPre = lib.mkAfter [
+      (pkgs.writeShellScript "crowdsec-ensure-machine" ''
+        MACHINE="${config.services.crowdsec.name}"
+        CRED="${config.services.crowdsec.settings.config.api.client.credentials_path}"
+        CSCLI="${lib.getExe' config.services.crowdsec.package "cscli"}"
+
+        if ! $CSCLI machines list -o raw | ${pkgs.coreutils}/bin/cut -d, -f1 | ${pkgs.gnugrep}/bin/grep -qxF "$MACHINE"; then
+          echo "machine $MACHINE missing from the db, registering it..."
+          $CSCLI machines add "$MACHINE" --auto --file "$CRED" --force
+        fi
+      '')
       (pkgs.writeShellScript "crowdsec-fix-lapi-url" ''
         CRED="${config.services.crowdsec.settings.config.api.client.credentials_path}"
         WANT="url: http://${config.services.crowdsec.settings.config.api.server.listen_uri}/"
