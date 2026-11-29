@@ -121,7 +121,6 @@ in
         black # Python formatter
         shfmt # Shell formatter
         shellcheck # Shell linter
-        hadolint # Docker linter
       ];
     };
   };
