@@ -1,0 +1,160 @@
+# Laptop PC
+{
+  profiles,
+  pkgs,
+  ...
+}:
+
+{
+
+  # --- Network ---
+  networking.networkmanager.enable = true;
+
+  # --- Time ---
+  time.timeZone = "Europe/Lisbon";
+
+  modules = {
+    # Audio enabled in the corresponding profile.
+    graphical = {
+      # Browsers enabled in the corresponding profile.
+      # Discord enabled in the corresponding profile.
+      # Editors enabled in the corresponding profile.
+      music = {
+        spotify.enable = true;
+        # hiresti.enable = true;
+      };
+      # androidstudio.enable = true;
+      archi.enable = true;
+      camunda.enable = true;
+      enterprise-architect.enable = true;
+      # gnome.enable = true;
+      gtk.enable = true;
+      obs.enable = true;
+      office.enable = true;
+      qt.enable = true;
+      reader.enable = true;
+      remmina.enable = true;
+      # rstudio.enable = true;
+      stremio.enable = true;
+      torrenting.enable = true;
+      zapfast.enable = true;
+    };
+    laptop = {
+      battery.enable = true;
+      bluetooth.enable = true;
+      lid-wakeups.enable = true;
+      touchpad.enable = true;
+    };
+    services = {
+      dnscrypt.enable = true;
+      monitor.uptimewire.enable = true;
+      nebula.enable = true;
+      openvpn.enable = true;
+      onedrive = {
+        enable = true;
+        mountPoint = "OneDrive";
+        remoteName = "onedrive"; # This must match secrets/personal/rclone
+      };
+    };
+    shell = {
+      claude-code.enable = true;
+      freebuff.enable = true;
+      git.enable = true;
+      opencode.enable = true;
+      yazi = {
+        enable = true;
+        installDependencies = true;
+      };
+      zsh.enable = true;
+    };
+    util = {
+      java.enable = true;
+      python.enable = true;
+      veracrypt.enable = true;
+    };
+    # Virtualization enabled in the laptop-virtualization profile
+    virtualization = {
+      distrobox = {
+        enable = true;
+        defaultBoxes = [
+          {
+            name = "arch";
+            image = "docker.io/library/archlinux:latest";
+          }
+          {
+            name = "kali";
+            image = "docker.io/kalilinux/kali-rolling";
+          }
+        ];
+      };
+    };
+    hardware = {
+      asus.enable = true;
+      razer.enable = true;
+      intel.enable = true;
+    };
+    printing.enable = true;
+    personal.enable = true;
+    plymouth = {
+      enable = true;
+      themeName = "glitch";
+    };
+    thunderbolt.enable = true;
+    xdg.enable = true;
+  };
+
+  imports = with profiles; [
+    cybersec.all
+
+    graphical.browsers
+    graphical.discord
+    graphical.disk-utils
+    graphical.editors
+    graphical.games
+    graphical.neovim-personal
+    graphical.niri
+    graphical.video
+
+    mobile.android-tools
+
+    security.agenix
+    security.securegrub
+
+    services.ssh
+    shell.essential
+    audio
+    laptop-virtualization
+  ];
+
+  # TEMP AD ctfs
+  environment.systemPackages = with pkgs; [
+    (python3.withPackages (ps: [
+      ps.typer
+      ps.rich
+      ps.requests
+      ps.pwntools
+    ]))
+  ];
+
+  my.networking.wiredInterface = "eth1";
+  my.networking.wirelessInterface = "wlo1";
+  my.hardware = {
+    laptop = true;
+    batteryPowered = true;
+    graphical = true;
+    batteryChargeLimit = 75;
+    batteryChargeThresholdRange = 3;
+  };
+  my.security.fido2.enable = true;
+  boot.loader.timeout = 200;
+
+  # --- Firewall ---
+  # Open ports in the firewall.
+  #networking.firewall.allowedTCPPorts = [ ... ];
+  # For Chromecast from chrome (defined in brave.nix)
+  #networking.firewall.allowedUDPPortRanges = [ { from = 32768; to = 60999; } ];
+  # Or disable the firewall altogether.
+  #networking.firewall.enable = false;
+
+  system.stateVersion = "26.11";
+}
