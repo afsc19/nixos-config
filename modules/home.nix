@@ -59,6 +59,9 @@ in
     # You can update Home Manager without changing this value. See
     # the Home Manager release notes for a list of state version
     # changes in each release.
-    hm.home.stateVersion = config.system.stateVersion;
+
+    # FIXME change this once its updated
+    hm.home.stateVersion = "26.05";
+    # hm.home.stateVersion = config.system.stateVersion;
   };
 }

@@ -44,7 +44,7 @@ in
   config = mkIf cfg.enable {
     services.stalwart = {
       enable = true;
-      stateVersion = "26.05";
+      stateVersion = "26.11";
       openFirewall = true;
 
       credentials = {

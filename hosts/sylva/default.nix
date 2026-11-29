@@ -281,5 +281,5 @@
   };
   modules.services.pairdrop.unlockEnvFile = config.age.secrets.pairdropEnv.path;
 
-  system.stateVersion = "26.05";
+  system.stateVersion = "26.11";
 }
