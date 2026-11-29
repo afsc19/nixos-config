@@ -2,7 +2,7 @@
   description = "AFSC19 flake";
 
   inputs = {
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
     # hyprland.url = "git+https://github.com/hyprwm/Hyprland?submodules=1";
 

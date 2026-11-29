@@ -90,9 +90,7 @@
 
   #networking.domain = lib.mkDefault ".com";
 
-  services.journald.extraConfig = ''
-    SystemMaxUse=500M
-  '';
+  services.journald.settings.Journal.SystemMaxUse = "5G";
 
   # Avoid running out of space on the boot partition
   boot.loader.grub.configurationLimit = lib.mkDefault 20;

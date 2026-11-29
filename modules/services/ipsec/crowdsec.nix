@@ -35,21 +35,21 @@ in
       package = pkgs.unstable.crowdsec;
 
       # use LAPI
-      settings = {
-        general = {
-          api.server = {
+      settings.config = {
+        api = {
+          server = {
             enable = true;
             listen_uri = "127.0.0.1:${toString lib.my.ports.crowdsecLAPI}";
+            online_client.credentials_path = "/var/lib/crowdsec/online_api_credentials.yaml";
           };
-          prometheus = {
-            enabled = true;
-            level = "full";
-            listen_addr = "0.0.0.0";
-            listen_port = lib.my.ports.prometheusCrowdsec;
-          };
+          client.credentials_path = "/var/lib/crowdsec/local_api_credentials.yaml";
         };
-        lapi.credentialsFile = "/var/lib/crowdsec/local_api_credentials.yaml";
-        capi.credentialsFile = "/var/lib/crowdsec/online_api_credentials.yaml";
+        prometheus = {
+          enabled = true;
+          level = "full";
+          listen_addr = "0.0.0.0";
+          listen_port = lib.my.ports.prometheusCrowdsec;
+        };
       };
 
       hub.collections = [
@@ -65,40 +65,38 @@ in
         "crowdsecurity/appsec-generic-rules"
       ];
 
-      localConfig = {
-        acquisitions = [
-          # always ssh
-          {
-            source = "journalctl";
-            journalctl_filter = [ "_SYSTEMD_UNIT=sshd.service" ];
-            labels.type = "syslog";
-          }
-          {
-            source = "appsec";
-            listen_addr = "127.0.0.1:${toString lib.my.ports.crowdsecAppSec}";
-            appsec_configs = [ "crowdsecurity/appsec-default" ];
-            labels.type = "appsec";
-          }
-        ]
-        ++ optionals nginxEnabled [
-          # nginx if enabled
-          {
-            source = "file";
-            filenames = [
-              "/var/log/nginx/access.log"
-              "/var/log/nginx/error.log"
-            ];
-            labels.type = "nginx";
-          }
-        ]
-        ++ optionals traefikEnabled [
-          {
-            source = "file";
-            filenames = [ "/var/log/traefik/access.log" ];
-            labels.type = "traefik";
-          }
-        ];
-      };
+      settings.acquisitions = [
+        # always ssh
+        {
+          source = "journalctl";
+          journalctl_filter = [ "_SYSTEMD_UNIT=sshd.service" ];
+          labels.type = "syslog";
+        }
+        {
+          source = "appsec";
+          listen_addr = "127.0.0.1:${toString lib.my.ports.crowdsecAppSec}";
+          appsec_configs = [ "crowdsecurity/appsec-default" ];
+          labels.type = "appsec";
+        }
+      ]
+      ++ optionals nginxEnabled [
+        # nginx if enabled
+        {
+          source = "file";
+          filenames = [
+            "/var/log/nginx/access.log"
+            "/var/log/nginx/error.log"
+          ];
+          labels.type = "nginx";
+        }
+      ]
+      ++ optionals traefikEnabled [
+        {
+          source = "file";
+          filenames = [ "/var/log/traefik/access.log" ];
+          labels.type = "traefik";
+        }
+      ];
     };
 
     # the traefik bouncer needs lapi, so don't leave it down during activation
@@ -186,8 +184,8 @@ in
     # keep the lapi credentials url in sync with listen_uri
     systemd.services.crowdsec.serviceConfig.ExecStartPre = lib.mkAfter [
       (pkgs.writeShellScript "crowdsec-fix-lapi-url" ''
-        CRED="${config.services.crowdsec.settings.lapi.credentialsFile}"
-        WANT="url: http://${config.services.crowdsec.settings.general.api.server.listen_uri}/"
+        CRED="${config.services.crowdsec.settings.config.api.client.credentials_path}"
+        WANT="url: http://${config.services.crowdsec.settings.config.api.server.listen_uri}/"
 
         if [ -s "$CRED" ] && ! ${pkgs.gnugrep}/bin/grep -qxF "$WANT" "$CRED"; then
           echo "pointing lapi credentials at the current listen_uri..."
