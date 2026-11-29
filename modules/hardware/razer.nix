@@ -18,12 +18,10 @@ in
       enable = true;
       users = [ user ];
       packages.kernel = config.boot.kernelPackages.openrazer.overrideAttrs (_: {
-        version = "unstable";
-        src = pkgs.unstable.linuxPackages.openrazer.src;
+        inherit (pkgs.unstable.linuxPackages.openrazer) version src;
       });
       packages.daemon = pkgs.python3Packages.openrazer-daemon.overrideAttrs (_: {
-        version = "unstable";
-        src = pkgs.unstable.openrazer-daemon.src;
+        inherit (pkgs.unstable.openrazer-daemon) version src;
       });
     };
 
