@@ -189,7 +189,7 @@ in
 
         if ! $CSCLI machines list -o raw | ${pkgs.coreutils}/bin/cut -d, -f1 | ${pkgs.gnugrep}/bin/grep -qxF "$MACHINE"; then
           echo "machine $MACHINE missing from the db, registering it..."
-          $CSCLI machines add "$MACHINE" --auto --file "$CRED" --force
+          CREDS=$($CSCLI machines add "$MACHINE" --auto --force) && printf '%s\n' "$CREDS" > "$CRED"
         fi
       '')
       (pkgs.writeShellScript "crowdsec-fix-lapi-url" ''
