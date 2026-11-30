@@ -5,6 +5,9 @@ prefer-no-csd
 // for nwg-displays
 include "monitor.kdl";
 
+// touchpad accel profile, toggled by niri-touchpad-toggle (Mod+Shift+T)
+include "touchpad.kdl";
+
 environment {
     QT_QPA_PLATFORM "wayland"
     XDG_CURRENT_DESKTOP "niri:GNOME"
@@ -25,8 +28,6 @@ input {
     touchpad {
         tap
         natural-scroll
-        accel-profile "flat"
-        accel-speed 1.0 // -1.0 to 1.0
         scroll-factor horizontal=2.5 vertical=1.0
     }
     mouse {
@@ -52,6 +53,7 @@ binds {
 
     // terminal
     Mod+T { spawn "kitty"; }
+    Mod+Shift+T { spawn "niri-touchpad-toggle"; }
     Mod+Return { spawn "kitty"; }
 
     // window focus

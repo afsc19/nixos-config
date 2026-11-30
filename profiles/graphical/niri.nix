@@ -48,6 +48,11 @@ in
         fi
   '';
 
+  # writable include for the touchpad accel profile, only created if missing
+  systemd.tmpfiles.rules = [
+    "f /home/${user}/.config/niri/touchpad.kdl 0644 ${user} users - input {\\n    touchpad {\\n        accel-profile \"adaptive\"\\n        accel-speed 0.2\\n    }\\n}\\n"
+  ];
+
   hm.xdg.configFile."niri/config.kdl".source = ../../config/niri/config.kdl;
   hm.imports = [
     inputs.noctalia.homeModules.default
@@ -276,6 +281,16 @@ in
 
   # 7. Utilities & Environment Variables
   environment.systemPackages = with pkgs; [
+    (writeShellScriptBin "niri-touchpad-toggle" ''
+      f="$HOME/.config/niri/touchpad.kdl"
+      if grep -q flat "$f" 2>/dev/null; then
+        profile=adaptive speed=0.2
+      else
+        profile=flat speed=1.0
+      fi
+      printf 'input {\n    touchpad {\n        accel-profile "%s"\n        accel-speed %s\n    }\n}\n' "$profile" "$speed" > "$f"
+      ${libnotify}/bin/notify-send "Touchpad" "$profile ($speed)"
+    '')
     nautilus # file manager
     sushi # file previewer
     seahorse # graphical keyring manager
