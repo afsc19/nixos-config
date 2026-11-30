@@ -116,6 +116,8 @@ in
       wants = [ "crowdsec.service" ];
       after = [ "crowdsec.service" ];
       before = [ "crowdsec-firewall-bouncer.service" ];
+      # rerun whenever crowdsec restarts
+      partOf = [ "crowdsec.service" ];
       wantedBy = [ "crowdsec-firewall-bouncer.service" ];
       path = [
         pkgs.crowdsec
@@ -129,15 +131,14 @@ in
 
         if [ ! -s "$KEY_FILE" ]; then
           echo "generating bouncer API key..."
-          # stale database entries
-          $CSCLI bouncers delete "$BOUNCER_NAME" 2>/dev/null || true
-          
-          API_KEY=$(tr -dc A-Za-z0-9 </dev/urandom | head -c 32)
-          $CSCLI bouncers add "$BOUNCER_NAME" -k "$API_KEY"
-          echo "$API_KEY" > "$KEY_FILE"
+          tr -dc A-Za-z0-9 </dev/urandom | head -c 32 > "$KEY_FILE"
           chmod 0400 "$KEY_FILE"
           chown crowdsec:crowdsec "$KEY_FILE"
         fi
+
+        # always re-sync the db with the key file, the db can get wiped while the key file sticks around
+        $CSCLI bouncers delete "$BOUNCER_NAME" 2>/dev/null || true
+        $CSCLI bouncers add "$BOUNCER_NAME" -k "$(cat "$KEY_FILE")"
       '';
       serviceConfig = {
         Type = "oneshot";
@@ -153,6 +154,7 @@ in
       wants = [ "crowdsec.service" ];
       after = [ "crowdsec.service" ];
       before = [ "traefik.service" ];
+      partOf = [ "crowdsec.service" ];
       wantedBy = [ "traefik.service" ];
       path = [ pkgs.coreutils ];
       script = ''
@@ -163,14 +165,13 @@ in
 
         if [ ! -s "$KEY_FILE" ]; then
           echo "generating traefik bouncer API key..."
-          $CSCLI bouncers delete "$BOUNCER_NAME" 2>/dev/null || true
-
-          API_KEY=$(tr -dc A-Za-z0-9 </dev/urandom | head -c 32)
-          $CSCLI bouncers add "$BOUNCER_NAME" -k "$API_KEY"
-          echo "$API_KEY" > "$KEY_FILE"
+          tr -dc A-Za-z0-9 </dev/urandom | head -c 32 > "$KEY_FILE"
           chmod 0440 "$KEY_FILE"
           chown root:traefik "$KEY_FILE"
         fi
+
+        $CSCLI bouncers delete "$BOUNCER_NAME" 2>/dev/null || true
+        $CSCLI bouncers add "$BOUNCER_NAME" -k "$(cat "$KEY_FILE")"
       '';
       serviceConfig = {
         Type = "oneshot";
