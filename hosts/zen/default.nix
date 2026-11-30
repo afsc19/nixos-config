@@ -21,6 +21,7 @@
       # Editors enabled in the corresponding profile.
       music = {
         spotify.enable = true;
+        spotifast.enable = true;
         # hiresti.enable = true;
       };
       # androidstudio.enable = true;
