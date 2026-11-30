@@ -181,15 +181,19 @@ in
       };
     };
 
+    # rw for cred files in /var/lib/crowdsec itself
+    systemd.services.crowdsec.serviceConfig.ReadWritePaths = [ "/var/lib/crowdsec" ];
+    systemd.services.crowdsec-setup.serviceConfig.ReadWritePaths = [ "/var/lib/crowdsec" ];
+
     systemd.services.crowdsec.serviceConfig.ExecStartPre = lib.mkAfter [
       (pkgs.writeShellScript "crowdsec-ensure-machine" ''
         MACHINE="${config.services.crowdsec.name}"
         CRED="${config.services.crowdsec.settings.config.api.client.credentials_path}"
         CSCLI="${lib.getExe' config.services.crowdsec.package "cscli"}"
 
-        if ! $CSCLI machines list -o raw | ${pkgs.coreutils}/bin/cut -d, -f1 | ${pkgs.gnugrep}/bin/grep -qxF "$MACHINE"; then
-          echo "machine $MACHINE missing from the db, registering it..."
-          CREDS=$($CSCLI machines add "$MACHINE" --auto --force) && printf '%s\n' "$CREDS" > "$CRED"
+        if [ ! -s "$CRED" ] || ! $CSCLI machines list -o raw | ${pkgs.coreutils}/bin/cut -d, -f1 | ${pkgs.gnugrep}/bin/grep -qxF "$MACHINE"; then
+          echo "machine $MACHINE missing from the db or no creds, registering it..."
+          $CSCLI machines add "$MACHINE" --auto --force --file "$CRED"
         fi
       '')
       (pkgs.writeShellScript "crowdsec-fix-lapi-url" ''
