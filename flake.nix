@@ -4,6 +4,9 @@
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
+
+    # FIXME TEMP old nixpkgs that still has fuse2, memprocfs needs it for its fuse mount
+    nixpkgs-eol.url = "github:NixOS/nixpkgs/3a32588c117116d2bf0edc33915981398fab2b00";
     # hyprland.url = "git+https://github.com/hyprwm/Hyprland?submodules=1";
 
     home = {

@@ -9,6 +9,7 @@ dma
   memprocfs =
     (dma.memprocfs.override {
       python3 = prev.python312;
+      fuse = inputs.nixpkgs-eol.legacyPackages.${prev.stdenv.hostPlatform.system}.fuse2;
     }).overrideAttrs
       (old: {
         # TODO GCC 15 temp fix
