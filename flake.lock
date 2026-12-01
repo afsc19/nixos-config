@@ -810,6 +810,7 @@
         "noctalia-greeter": "noctalia-greeter",
         "pwndbg": "pwndbg",
         "spicetify-nix": "spicetify-nix",
+        "spotifast": "spotifast",
         "themes": "themes",
         "vscode-ayu-theme": "vscode-ayu-theme",
         "zen-browser": "zen-browser"
@@ -836,6 +837,27 @@
         "type": "github"
       }
     },
+    "rust-overlay_2": {
+      "inputs": {
+        "nixpkgs": [
+          "spotifast",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1795860178,
+        "narHash": "sha256-ohgonNy3+RvquNpQVDOiI7lanO246mw1qZ/RaBIXUFE=",
+        "owner": "oxalica",
+        "repo": "rust-overlay",
+        "rev": "f88aa8dea8f4136a0897fd7baddb3a07481f29f6",
+        "type": "github"
+      },
+      "original": {
+        "owner": "oxalica",
+        "repo": "rust-overlay",
+        "type": "github"
+      }
+    },
     "spicetify-nix": {
       "inputs": {
         "nixpkgs": "nixpkgs_6",
@@ -852,6 +874,27 @@
       "original": {
         "owner": "Gerg-L",
         "repo": "spicetify-nix",
+        "type": "github"
+      }
+    },
+    "spotifast": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs-unstable"
+        ],
+        "rust-overlay": "rust-overlay_2"
+      },
+      "locked": {
+        "lastModified": 1796061027,
+        "narHash": "sha256-MmglvNUe//pCYexvGDLUtjfLtZ/B7IA6RH75sseZPKw=",
+        "owner": "crmne",
+        "repo": "spotifast",
+        "rev": "b6e923d8456a2a98658ba0a4ef3ce89a14e37427",
+        "type": "github"
+      },
+      "original": {
+        "owner": "crmne",
+        "repo": "spotifast",
         "type": "github"
       }
     },

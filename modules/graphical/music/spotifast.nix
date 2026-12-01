@@ -17,7 +17,8 @@ in
     # spotify connect discovery uses mdns too
     networking.firewall.allowedUDPPorts = [ lib.my.ports.mdnsGoogleCast ];
 
-    hm.home.packages = with pkgs.unstable; [
+    # overlaid with upstream's flake, see overlays/spotifast
+    hm.home.packages = with pkgs; [
       spotifast
     ];
   };

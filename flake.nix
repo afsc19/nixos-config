@@ -91,6 +91,13 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # tracks upstream main, bumped by nix flake update
+    spotifast = {
+      url = "github:crmne/spotifast";
+      # upstream wants a recent nixpkgs so the glibc matches the graphics driver
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+    };
+
     ida-pro-overlay = {
       url = "github:msanft/ida-pro-overlay";
       inputs.nixpkgs.follows = "nixpkgs";
