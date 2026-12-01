@@ -50,7 +50,7 @@ in
 
   # writable include for the touchpad accel profile, only created if missing
   systemd.tmpfiles.rules = [
-    "f /home/${user}/.config/niri/touchpad.kdl 0644 ${user} users - input {\\n    touchpad {\\n        accel-profile \"adaptive\"\\n        accel-speed 0.3\\n    }\\n}\\n"
+    "f /home/${user}/.config/niri/touchpad.kdl 0644 ${user} users - input {\\n    touchpad {\\n        accel-profile \"adaptive\"\\n        accel-speed 1.0\\n    }\\n}\\n"
   ];
 
   hm.xdg.configFile."niri/config.kdl".source = ../../config/niri/config.kdl;
@@ -284,7 +284,7 @@ in
     (writeShellScriptBin "niri-touchpad-toggle" ''
       f="$HOME/.config/niri/touchpad.kdl"
       if grep -q flat "$f" 2>/dev/null; then
-        profile=adaptive speed=0.3
+        profile=adaptive speed=1.0
       else
         profile=flat speed=1.0
       fi
