@@ -48,7 +48,7 @@
 
     # Misc
     fastfetch
-    unstable.fetch # animated 3D fetch (not in 26.05)
+    fetch # animated 3D fetch
     file
     which
     tree
