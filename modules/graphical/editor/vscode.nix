@@ -105,6 +105,9 @@ in
             ms-python.python
             ms-python.black-formatter
 
+            # direnv (loads project nix dev shells)
+            mkhl.direnv
+
             # PDFs
             tomoki1207.pdf
 
