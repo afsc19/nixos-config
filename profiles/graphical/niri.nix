@@ -48,9 +48,10 @@ in
         fi
   '';
 
-  # writable include for the touchpad accel profile, only created if missing
+  # writable include for the whole touchpad section, only created if missing
+  # TODO keep in sync with niri-touchpad-toggle below (cant merge blocks)
   systemd.tmpfiles.rules = [
-    "f /home/${user}/.config/niri/touchpad.kdl 0644 ${user} users - input {\\n    touchpad {\\n        accel-profile \"adaptive\"\\n        accel-speed 1.0\\n    }\\n}\\n"
+    "f /home/${user}/.config/niri/touchpad.kdl 0644 ${user} users - input {\\n    touchpad {\\n        tap\\n        natural-scroll\\n        scroll-factor horizontal=2.5 vertical=1.0\\n        accel-profile \"adaptive\"\\n        accel-speed 1.0\\n    }\\n}\\n"
   ];
 
   hm.xdg.configFile."niri/config.kdl".source = ../../config/niri/config.kdl;
@@ -288,7 +289,7 @@ in
       else
         profile=flat speed=1.0
       fi
-      printf 'input {\n    touchpad {\n        accel-profile "%s"\n        accel-speed %s\n    }\n}\n' "$profile" "$speed" > "$f"
+      printf 'input {\n    touchpad {\n        tap\n        natural-scroll\n        scroll-factor horizontal=2.5 vertical=1.0\n        accel-profile "%s"\n        accel-speed %s\n    }\n}\n' "$profile" "$speed" > "$f"
       ${libnotify}/bin/notify-send "Touchpad" "$profile ($speed)"
     '')
     nautilus # file manager

@@ -5,7 +5,7 @@ prefer-no-csd
 // for nwg-displays
 include "monitor.kdl";
 
-// touchpad accel profile, toggled by niri-touchpad-toggle (Mod+Shift+T)
+// whole touchpad section, written by niri-touchpad-toggle (Mod+Shift+T)
 include "touchpad.kdl";
 
 environment {
@@ -25,11 +25,7 @@ input {
             options "grp:win_space_toggle"
         }
     }
-    touchpad {
-        tap
-        natural-scroll
-        scroll-factor horizontal=2.5 vertical=1.0
-    }
+    // touchpad in touchpad.kdl, pointing device sections cant merge
     mouse {
         accel-profile "flat"
     }
