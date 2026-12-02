@@ -444,11 +444,11 @@
         "treefmt-nix": "treefmt-nix_2"
       },
       "locked": {
-        "lastModified": 1796154296,
-        "narHash": "sha256-KLfXAxIoRqqbThKjrP/t7eVAQekwpkG6iLg4UyTCGXc=",
+        "lastModified": 1796225740,
+        "narHash": "sha256-SAA5WEWdVdTFFNEjCNBgDYsEd9K1Tub4QfVPJ9ymKO0=",
         "owner": "FlameFlag",
         "repo": "nixcord",
-        "rev": "2532c00f6eb6fc3be3036156446a0a6b2d616142",
+        "rev": "a85fabc0eaeae46aa36e10ef8966fed75a966244",
         "type": "github"
       },
       "original": {
@@ -563,11 +563,11 @@
     },
     "nixpkgs_2": {
       "locked": {
-        "lastModified": 1796121032,
-        "narHash": "sha256-ktTR7WJl5cgkvMsqlU7QSa49E9jg8R6MwjbjVrbWNc4=",
+        "lastModified": 1796208495,
+        "narHash": "sha256-G8xrdE/SekvMGFcFUBT6yRhWtfuewfq9tCb70HiSy3k=",
         "owner": "nixos",
         "repo": "nixpkgs",
-        "rev": "3fa8acbc070dd90e4fca0ddf94ed5d7a891c889b",
+        "rev": "ddb397fda8b255035d717e1d2b9170f57a8edfc7",
         "type": "github"
       },
       "original": {
@@ -658,11 +658,11 @@
         "nixpkgs": "nixpkgs_4"
       },
       "locked": {
-        "lastModified": 1796151197,
-        "narHash": "sha256-kjYkw1SZ73ptXPO+kbPkuxM4OfODvm9jBu6xYmOErVg=",
+        "lastModified": 1796226961,
+        "narHash": "sha256-2WibsGqOijkE07tNu/WCBwcJ0ZFKJmqxXLu1/BJ0puc=",
         "owner": "noctalia-dev",
         "repo": "noctalia",
-        "rev": "08c4d509483e66b83da15a3db511307bb5b8ffad",
+        "rev": "32a05d256b6ba0b0302a054fe205fea45c4726db",
         "type": "github"
       },
       "original": {
