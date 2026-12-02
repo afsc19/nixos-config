@@ -61,7 +61,7 @@ in
     # changes in each release.
 
     # FIXME change this once its updated
-    hm.home.stateVersion = "26.05";
+    hm.home.stateVersion = "26.11";
     # hm.home.stateVersion = config.system.stateVersion;
   };
 }
