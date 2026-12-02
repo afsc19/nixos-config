@@ -105,6 +105,9 @@ in
             ms-python.python
             ms-python.black-formatter
 
+            # Rust
+            rust-lang.rust-analyzer
+
             # direnv (loads project nix dev shells)
             mkhl.direnv
 
