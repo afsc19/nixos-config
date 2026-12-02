@@ -97,6 +97,10 @@ in
             bbenoist.nix
             jnoortheen.nix-ide
 
+            # env
+            mkhl.direnv
+            arrterian.nix-env-selector
+
             # Java
             redhat.java
             ms-vscode.cpptools
@@ -109,7 +113,6 @@ in
             rust-lang.rust-analyzer
 
             # direnv (loads project nix dev shells)
-            mkhl.direnv
 
             # PDFs
             tomoki1207.pdf
