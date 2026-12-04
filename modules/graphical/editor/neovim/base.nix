@@ -90,6 +90,23 @@ in
         foldlevelstart = 99;
       };
 
+      # delete and change go to the black hole register, so they don't clobber the clipboard
+      keymaps =
+        map
+          (key: {
+            mode = [ "n" "x" ];
+            inherit key;
+            action = ''"_${key}'';
+          })
+          [ "d" "D" "c" "C" "x" "X" "s" "S" ]
+        ++ [
+          {
+            mode = [ "n" "x" ];
+            key = "<leader>x";
+            action = "d"; # cut
+          }
+        ];
+
       # over ssh, use OSC 52 so yanks/pastes reach the local terminal's clipboard
       extraConfigLua =
         ''
