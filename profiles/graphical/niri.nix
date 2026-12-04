@@ -104,6 +104,7 @@ in
       ];
       widget.gap1 = {
         type = "spacer";
+        length = 5;
         expand = true;
       };
       widget.cpu = {
