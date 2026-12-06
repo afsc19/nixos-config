@@ -18,7 +18,7 @@ in
     networking.firewall.allowedUDPPorts = [ lib.my.ports.mdnsGoogleCast ];
 
     # overlaid with upstream's flake, see overlays/spotifast
-    hm.home.packages = with pkgs; [
+    hm.home.packages = with pkgs.unstable; [
       spotifast
     ];
   };
