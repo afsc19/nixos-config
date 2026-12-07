@@ -71,9 +71,9 @@ in
           method = "auto";
         };
       };
-      profiles.tecnico-rnl = {
+      profiles.tecnico-fct = {
         connection = {
-          id = "tecnico-rnl";
+          id = "tecnico-fct";
           type = "vpn";
         };
         vpn = {
@@ -98,7 +98,7 @@ in
           method = "auto";
           never-default = "true";
           ignore-auto-routes = "true";
-          route1 = "193.136.164.0/24";
+          route1 = "193.136.164.0/16";
         };
         ipv6 = {
           method = "auto";
