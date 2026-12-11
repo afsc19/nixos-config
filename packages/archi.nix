@@ -18,12 +18,12 @@
 }:
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "archi";
-  version = "5.12.0";
-  tag = "5_12";
+  version = "5.12.1";
+  tag = "5_12_1";
 
   src = fetchurl {
     url = "https://github.com/archimatetool/archi.io/releases/download/${finalAttrs.tag}/Archi-Linux64-${finalAttrs.version}.tgz";
-    hash = "sha256-OltVz/QTuXPqPQZdi0peGdHEYOKuxH3anEl2YTAS04c=";
+    hash = "sha256-k2QmRLjqXUCPwps9uIeMwkVluO6S3f/LMHaNwMIq+xY=";
   };
 
   nativeBuildInputs = [
