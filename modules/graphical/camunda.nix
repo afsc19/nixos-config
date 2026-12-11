@@ -13,8 +13,7 @@ in
   options.modules.graphical.camunda.enable = mkEnableOption "Camunda Modeler";
 
   config = mkIf cfg.enable {
-    # Unstable fixes the icon
-    hm.home.packages = with pkgs.unstable; [
+    hm.home.packages = with pkgs; [
       camunda-modeler
     ];
   };

@@ -22,8 +22,8 @@
 
     home.packages = with pkgs; [
       lunar-client
-      unstable.hydralauncher
-      unstable.moonlight-qt
+      hydralauncher
+      moonlight-qt
     ];
   };
 

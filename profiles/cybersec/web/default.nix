@@ -15,10 +15,11 @@ in
   ];
 
   hm.home = {
-    packages = with pkgs.unstable; [
+    packages = with pkgs; [
       # Browsers
-      ungoogled-chromium
-      firefox
+      # unstable for cybersec
+      unstable.ungoogled-chromium
+      unstable.firefox
 
       # SQL
       dbeaver-bin

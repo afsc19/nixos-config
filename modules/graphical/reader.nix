@@ -13,7 +13,7 @@ in
   options.modules.graphical.reader.enable = mkEnableOption "Reader";
 
   config = mkIf cfg.enable {
-    hm.home.packages = with pkgs.unstable; [
+    hm.home.packages = with pkgs; [
       thorium-reader
     ];
   };

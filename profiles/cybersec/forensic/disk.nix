@@ -5,9 +5,9 @@
 }:
 {
   hm.home.packages = with pkgs; [
-    unstable.testdisk
+    testdisk
 
-    unstable.sleuthkit
-    unstable.autopsy
+    sleuthkit
+    autopsy
   ];
 }
