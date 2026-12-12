@@ -228,7 +228,7 @@ in
     '';
 
     # ctf challs are meant to be attacked, so their traffic never counts towards a ban
-    environment.etc."crowdsec/parsers/s02-enrich/my-whitelist.yaml".text = mkIf traefikEnabled ''
+    environment.etc."crowdsec/parsers/s02-enrich/my-endpoint-whitelist.yaml".text = mkIf traefikEnabled ''
       name: my/whitelist-endpoints
       description: "Ignore requests to specific endpoints"
       whitelist:
