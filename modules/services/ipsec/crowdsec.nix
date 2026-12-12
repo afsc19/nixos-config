@@ -228,13 +228,14 @@ in
     '';
 
     # ctf challs are meant to be attacked, so their traffic never counts towards a ban
-    environment.etc."crowdsec/parsers/s02-enrich/my-chall-whitelist.yaml".text = mkIf traefikEnabled ''
-      name: my/whitelist-ctf-challs
-      description: "Ignore requests to ctf challenges"
+    environment.etc."crowdsec/parsers/s02-enrich/my-whitelist.yaml".text = mkIf traefikEnabled ''
+      name: my/whitelist-endpoints
+      description: "Ignore requests to specific endpoints"
       whitelist:
-        reason: "CTF challenge traffic"
+        reason: "CTF challenge and other traffic"
         expression:
           - evt.Meta.target_fqdn endsWith ".chall.ctf.andrecadete.com"
+          - evt.Meta.target_fqdn == "drop.andrecadete.com" && evt.Meta.http_path in ["/config", "/server"]
     '';
 
     # whitelist self's external ip (postoverflow stage) (checks right before ban)
