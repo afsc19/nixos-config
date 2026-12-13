@@ -24,6 +24,7 @@
       lunar-client
       hydralauncher
       moonlight-qt
+      inputs.nightcap-mac.packages.${pkgs.stdenv.hostPlatform.system}.default
     ];
   };
 

@@ -355,6 +355,26 @@
         "type": "github"
       }
     },
+    "nightcap-mac": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797125194,
+        "narHash": "sha256-yNn9CIIiu0+wK0UITpsLyM59h/wdS3KvsO41HGtmDm0=",
+        "owner": "CoderDayton",
+        "repo": "nightcap-mac",
+        "rev": "dc40dc5fef2298d4f96093dbcc02d03895d90b05",
+        "type": "github"
+      },
+      "original": {
+        "owner": "CoderDayton",
+        "repo": "nightcap-mac",
+        "type": "github"
+      }
+    },
     "nix-darwin": {
       "inputs": {
         "nixpkgs": [
@@ -798,6 +818,7 @@
         "home": "home",
         "ida-pro-overlay": "ida-pro-overlay",
         "lanzaboote": "lanzaboote",
+        "nightcap-mac": "nightcap-mac",
         "nix-flatpak": "nix-flatpak",
         "nix-index-database": "nix-index-database",
         "nix-vscode-extensions": "nix-vscode-extensions",

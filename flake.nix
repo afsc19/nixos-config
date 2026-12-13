@@ -133,6 +133,12 @@
       url = "github:noctalia-dev/noctalia-greeter";
       # inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    # Roblox Client
+    nightcap-mac = {
+      url = "github:CoderDayton/nightcap-mac";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
