@@ -120,6 +120,7 @@ in
         enable = true;
         port = lib.my.ports.prometheusServer;
         globalConfig.scrape_interval = "15s";
+        retentionTime = "1y";
 
         scrapeConfigs = [
           {
