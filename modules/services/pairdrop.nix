@@ -52,8 +52,6 @@ in
   };
 
   config = mkIf cfg.enable {
-    # upstream is unmaintained, got CVEs but trust the process
-    nixpkgs.config.permittedInsecurePackages = [ "pairdrop-1.11.3" ];
 
     services.pairdrop = {
       enable = true;

@@ -28,6 +28,9 @@ let
       argsPkgs = {
         inherit system;
         config.allowUnfree = true;
+        
+        # upstream is unmaintained, got CVEs but trust the process
+        config.permittedInsecurePackages = [ "pairdrop-1.11.3" ];
       };
     in
     import inputs.nixpkgs (
