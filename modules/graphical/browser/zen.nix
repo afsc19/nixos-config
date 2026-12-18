@@ -68,7 +68,6 @@ in
           let
             mkSpace =
               {
-                id,
                 position,
                 rgb,
                 lightness,
@@ -79,7 +78,7 @@ in
                 pins ? { },
               }:
               {
-                inherit id position pins;
+                inherit position pins;
                 theme = {
                   inherit opacity;
                   type = "gradient";
@@ -98,7 +97,6 @@ in
           in
           {
             "Space" = mkSpace {
-              id = "7d45adaa-5749-4490-acbe-be49601e98eb";
               position = 100;
               rgb = [
                 80
@@ -112,7 +110,6 @@ in
               type = "explicit-lightness";
             };
             "IST" = mkSpace {
-              id = "6dde22e2-ec9f-4e50-83ec-47bad917d858";
               position = 200;
               rgb = [
                 6
@@ -125,7 +122,6 @@ in
               y = 121;
             };
             "STT" = mkSpace {
-              id = "4a3c239e-4d72-4ed2-9a9d-79f3c8e9f039";
               position = 300;
               rgb = [
                 6
@@ -138,7 +134,6 @@ in
               y = 132;
             };
             "home lab" = mkSpace {
-              id = "193416ce-4716-4f4a-a7f9-fd09bf67be96";
               position = 400;
               rgb = [
                 54
