@@ -94,6 +94,7 @@ in
       lighthouses = lib.lists.optionals (!cfg.isLighthouse) (attrNames lighthouses);
       # listen on both ipv4 and ipv6
       listen.host = "[::]";
+      listen.port = lib.my.ports.nebula;
 
       tun.device = "nebula.nebula0";
 

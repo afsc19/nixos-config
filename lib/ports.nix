@@ -13,6 +13,8 @@
 
     mdnsGoogleCast = 5353;
 
+    nebula = 4242;
+
     # Monitoring
     grafana = 3000;
     prometheusCrowdsec = 6060;
