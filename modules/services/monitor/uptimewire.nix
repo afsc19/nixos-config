@@ -9,6 +9,7 @@ let
   inherit (lib)
     mkEnableOption
     mkIf
+    mkMerge
     my
     mapAttrsToList
     filterAttrs
@@ -40,11 +41,31 @@ in
     boot.kernel.sysctl = mkIf thisNode.isHub {
       "net.ipv4.ip_forward" = 1;
     };
-    networking.firewall.extraForwardRules = mkIf thisNode.isHub ''
-      iptables -I FORWARD -i uptimeWire0 -o uptimeWire0 -j DROP
-      iptables -I FORWARD -i uptimeWire0 -o uptimeWire0 -p tcp --dport ${toString my.ports.ssh} -j ACCEPT
-      iptables -I FORWARD -i uptimeWire0 -o uptimeWire0 -p tcp --dport ${toString my.ports.prometheus} -j ACCEPT
-      iptables -I FORWARD -i uptimeWire0 -o uptimeWire0 -p icmp -j ACCEPT
+    networking.firewall.extraCommands = mkMerge [
+      # zen can reach all
+      (mkIf (config.networking.hostName != "zen") ''
+        iptables -A nixos-fw -i uptimeWire0 -s ${fleet.zen.ip} -j nixos-fw-accept
+      '')
+      # spokes can only reach each other through the hub for ssh, prometheus exporters and ping
+      (mkIf thisNode.isHub ''
+        iptables -D FORWARD -i uptimeWire0 -o uptimeWire0 -j uptimewire-forward 2>/dev/null || true
+        iptables -N uptimewire-forward 2>/dev/null || true
+        iptables -F uptimewire-forward
+        # replies
+        iptables -A uptimewire-forward -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
+        # zen can reach all
+        iptables -A uptimewire-forward -s ${fleet.zen.ip} -j ACCEPT
+        iptables -A uptimewire-forward -p tcp --dport ${toString my.ports.ssh} -j ACCEPT
+        iptables -A uptimewire-forward -p tcp --dport ${toString my.ports.prometheusExporter} -j ACCEPT
+        iptables -A uptimewire-forward -p icmp -j ACCEPT
+        iptables -A uptimewire-forward -j DROP
+        iptables -I FORWARD -i uptimeWire0 -o uptimeWire0 -j uptimewire-forward
+      '')
+    ];
+    networking.firewall.extraStopCommands = mkIf thisNode.isHub ''
+      iptables -D FORWARD -i uptimeWire0 -o uptimeWire0 -j uptimewire-forward 2>/dev/null || true
+      iptables -F uptimewire-forward 2>/dev/null || true
+      iptables -X uptimewire-forward 2>/dev/null || true
     '';
 
     networking.firewall.allowedUDPPorts = [ port ];
