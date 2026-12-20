@@ -37,24 +37,24 @@ in
       config = {
         autoUpdate = true;
         plugins.equicordPhoenix = {
-          # fakeNitro.enable = true;
-          # noNitroUpsell.enable = true;
-          # # FIXME temp Questify depends on AudioPlayerAPI, which breaks notification sounds (as of 14/10/2026)
-          # # questify.enable = true;
-          # spotifyCrack = {
-          #   enable = true;
-          #   noSpotifyAutoPause = true;
-          # };
-          # musicControls.enable = false;
-          # channelTabs.enable = false;
-          # showHiddenChannels.enable = true;
-          # whoReacted.enable = true;
-          # previewMessage.enable = true;
-          # fixSpotifyEmbeds.enable = true;
-          # disableCallIdle.enable = true;
-          # iRememberYou.enable = true;
-          # messageLoggerEnhanced.enable = true;
-          # permissionsViewer.enable = true;
+          fakeNitro.enable = true;
+          noNitroUpsell.enable = true;
+          # FIXME temp Questify depends on AudioPlayerAPI, which breaks notification sounds (as of 14/10/2026)
+          # questify.enable = true;
+          spotifyCrack = {
+            enable = true;
+            noSpotifyAutoPause = true;
+          };
+          musicControls.enable = false;
+          channelTabs.enable = false;
+          showHiddenChannels.enable = true;
+          whoReacted.enable = true;
+          previewMessage.enable = true;
+          fixSpotifyEmbeds.enable = true;
+          disableCallIdle.enable = true;
+          iRememberYou.enable = true;
+          messageLoggerEnhanced.enable = true;
+          permissionsViewer.enable = true;
         };
       };
     };
