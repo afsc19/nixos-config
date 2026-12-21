@@ -26,11 +26,11 @@ in
         # native (phoenix)
         phoenix = {
           enable = true;
-          clientMod = "equicord";
-          # clientMod = null;
+          # clientMod = "equicord";
           patch.enable = true;
 
-          # FIXME TEMP phoenix patch wasn't working except on dev
+          # FIXME TEMP phoenix patch wasn't working except on dev or without clientMod (21/12/2026)
+          clientMod = null;
           package = inputs.nixcord.packages.${pkgs.stdenv.hostPlatform.system}.discord-phoenix-development;
         };
       };
