@@ -99,11 +99,11 @@ in
             "Space" = mkSpace {
               position = 100;
               rgb = [
-                80
-                223
-                226
+                36
+                36
+                36
               ];
-              lightness = 60;
+              lightness = 11;
               opacity = 0.25;
               x = 124;
               y = 179;
