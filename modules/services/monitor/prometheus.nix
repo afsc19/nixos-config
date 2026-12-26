@@ -16,7 +16,7 @@ let
     ;
   inherit (lib.my.uptimewire) fleet;
   inherit (lib.my.blackbox) ctfchalls hostEndpoints traefikHosts;
-  hasPersonalEndpoints = lib.hasAttrByPath [ "host" "blackboxPersonal" ] secrets;
+  hasPersonalEndpoints = lib.hasAttrByPath [ "hubs" "blackboxPersonal" ] secrets;
   crowdsecFleet = lib.filterAttrs (_: host: host.crowdsec or false) fleet;
   thisNode = fleet."${config.networking.hostName}" or null;
   blackboxRelabelConfigs = [
@@ -108,7 +108,7 @@ in
     # Enable Prometheus Server on hubs
     (mkIf (thisNode != null && thisNode.isHub) {
       age.secrets.blackboxPersonal = mkIf hasPersonalEndpoints {
-        file = secrets.host.blackboxPersonal;
+        file = secrets.hubs.blackboxPersonal;
         # file_sd picks its parser from the extension
         path = "/run/blackbox-personal.json";
         owner = "prometheus";
