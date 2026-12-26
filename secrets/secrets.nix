@@ -4,10 +4,11 @@ let
   thetis = "age1fido2-hmac1qqpgqkdh6zc0q6cw5zwm9neeke0wgpj5pz7xrj8ewrl6hkav86ht50sp43tlvlvtwnjzesmwp7uyrf4f03auc9sq3psghzxem3yjplld4mmn6mj3klccuyaduqrgwvekfakam89f5qwsgag2utsa3vf32exe0vv756t4l9ym3078e257gju9eev4s4g9av4q5x5tvrc5r6l97aggn94cqnh40kgyn72fcrwg0p535wrx7898084tau2tq8stxg3g9c9wsvrlzwd";
   backupKey1 = "age1d0knq3v9e6cmp70sxp49d4pmqn8sspfrdhyprrtm8psrah7w9u7qd6jw0q";
 
-  zenSystem = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILUwEjCUp8iCU+pCvunxxP3Q1MqjuOulbOOQhxrBQqjM root@zen";
-  sylvaSystem = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIHjAuNluvxTdMzJUC99gT4VDFfwdrqzUa9sL5YlfBXl root@sylva";
-  favillaSystem = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMLulyCMndsV54zdOmA4TjJ53kkkoW4n0UuL9DgL1VHC afsc@favilla";
-  desoloSystem = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMfzrKBBQF12dRtS22juJVg5KbXDeSH0lh1sBWJh3yG/ root@desolo";
+  hostKeys = (import ../lib/keys.nix { }).keys.hosts;
+  zenSystem = hostKeys.zen;
+  sylvaSystem = hostKeys.sylva;
+  favillaSystem = hostKeys.favilla;
+  desoloSystem = hostKeys.desolo;
 
   # Keys that can decrypt/encrypt everything
   universalKeys = [
@@ -24,6 +25,10 @@ let
     favillaSystem
     desoloSystem
   ];
+  fleet = (import ../lib/wires.nix { lib = null; }).uptimewire.fleet;
+  hubSystems = map (name: hostKeys.${name}) (
+    builtins.filter (name: fleet.${name}.isHub) (builtins.attrNames fleet)
+  );
   thirdPartySystems = [
     # ?
   ];
@@ -69,6 +74,10 @@ mkSecrets [
     "cloudflareDnsApiToken"
   ])
 
+  (mkSystem "hubs" hubSystems [
+    "blackboxPersonal"
+  ])
+
   (mkSystem "zen"
     [ zenSystem ]
     [
@@ -88,7 +97,6 @@ mkSecrets [
       "grafanaAdminPassword"
       "grafanaSecretKey"
       "nginxVhosts"
-      "blackboxPersonal"
       "cloudflaredCert"
       "cloudflaredTunnel_sylva-tunnel"
       "komodoAdminPass"
@@ -122,7 +130,6 @@ mkSecrets [
       "grafanaSecretKey"
       "cloudflaredTunnel_desolo-tunnel"
       "nginxVhosts"
-      "blackboxPersonal"
       "traefikDashboardAuth"
     ]
   )
