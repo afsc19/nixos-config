@@ -68,6 +68,7 @@ mkSecrets [
   (mkSystem "personal" personalSystems [
     "rclone"
     "tecnicoVpnPassword"
+    "notesRestic"
   ])
 
   (mkSystem "server" serverSystems [

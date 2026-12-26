@@ -71,6 +71,7 @@
     };
     util = {
       java.enable = true;
+      notes.enable = true;
       python.enable = true;
       veracrypt.enable = true;
     };
