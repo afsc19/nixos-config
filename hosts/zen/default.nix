@@ -151,6 +151,17 @@
   my.security.fido2.enable = true;
   boot.loader.timeout = 200;
 
+  # use window's esp so it nevers hides (my bios lacking/bug?)
+  boot.loader.efi.efiSysMountPoint = "/boot/efi";
+  fileSystems."/boot/efi" = {
+    device = "/dev/disk/by-uuid/A04D-DA50";
+    fsType = "vfat";
+    options = [
+      "fmask=0077"
+      "dmask=0077"
+    ];
+  };
+
   # --- Firewall ---
   # Open ports in the firewall.
   #networking.firewall.allowedTCPPorts = [ ... ];
