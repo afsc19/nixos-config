@@ -89,6 +89,7 @@
     ethtool
     pciutils # lspci
     usbutils # lsusb
+    efibootmgr # manage uefi boot entries
 
     # nix related
     #
