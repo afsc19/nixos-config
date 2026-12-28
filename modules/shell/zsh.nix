@@ -22,6 +22,16 @@ in
           cleanold = "sudo nix-collect-garbage --delete-old";
           cleanboot = "sudo /run/current-system/bin/switch-to-configuration boot";
 
+          l = "ls -alh";
+          la = "ls -alh";
+          lr = "ls -alhR";
+          lt = "tree";
+          t = "tree";
+          lta = "tree -ah";
+          ta = "tree -ah";
+          ltad = "tree -ah --du";
+          tad = "tree -ah --du";
+
           naut = "nautilus . 2>/dev/null &";
 
           nixsh = "NIXPKGS_ALLOW_UNFREE=1 nix shell --impure";
