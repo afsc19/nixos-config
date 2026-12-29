@@ -14,6 +14,23 @@ in
 {
 
   programs.niri.enable = true;
+  # FIXME TEMP niri 26.12 for shm screencasts, fixes discord phoenix screen share (29/12/2026)
+  programs.niri.package = pkgs.niri.overrideAttrs (
+    final: _: {
+      version = "26.12";
+      src = pkgs.fetchFromGitHub {
+        owner = "niri-wm";
+        repo = "niri";
+        tag = "v${final.version}";
+        hash = "sha256-wEZbbqNJKD1faBXwjys5UPa6My0rahSmk6VC/nAy2A0=";
+      };
+      cargoDeps = pkgs.rustPlatform.fetchCargoVendor {
+        inherit (final) src;
+        name = "niri-${final.version}-vendor";
+        hash = "sha256-GlP/o9r1b2xsgH7Op26+zRV5KLZIFfyKJ64Tbe/GRT0=";
+      };
+    }
+  );
 
   services.displayManager.noctalia-greeter = {
     enable = true;
