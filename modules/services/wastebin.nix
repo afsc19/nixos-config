@@ -28,7 +28,7 @@ in
     };
     maxBodySize = mkOption {
       type = types.ints.positive;
-      default = 500 * 1024 * 1024; # 500MiB
+      default = 100 * 1024 * 1024; # 100MiB
       description = "Maximum paste size in bytes";
     };
     title = mkOption {
@@ -46,6 +46,7 @@ in
         WASTEBIN_BASE_URL = "https://${cfg.domain}";
         WASTEBIN_ADDRESS_PORT = "127.0.0.1:${toString port}";
         WASTEBIN_MAX_BODY_SIZE = cfg.maxBodySize;
+        WASTEBIN_HTTP_TIMEOUT = 300;
       };
       secretFile = secretsFile;
     };
