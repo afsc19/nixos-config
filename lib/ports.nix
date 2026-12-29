@@ -54,6 +54,8 @@
     chhotoUrl = 50202;
     changedetection = 50203;
     pairdrop = 50204;
+    send = 50205;
+    sendRedis = 50206;
 
     # 51820 is wireguard's default, let's start at 30 to be sure
     wireguardUptimeWire = 51830;

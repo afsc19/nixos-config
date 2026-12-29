@@ -51,6 +51,7 @@
       bentopdf.enable = true;
       changedetection-io.enable = true;
       pairdrop.enable = true;
+      send.enable = true;
       coturn.enable = true;
       personal-website = {
         enable = true;
