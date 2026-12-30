@@ -1,0 +1,191 @@
+--- a/server/routes/index.js
++++ b/server/routes/index.js
+@@ -9,6 +9,7 @@
+ const pages = require('./pages');
+ const filelist = require('./filelist');
+ const clientConstants = require('../clientConstants');
++const { canUpload, registerUnlockRoutes } = require('../unlock');
+ 
+ const IS_DEV = config.env === 'development';
+ const ID_REGEX = '([0-9a-fA-F]{10,16})';
+@@ -89,6 +90,7 @@
+   });
+   app.use(bodyParser.json());
+   app.use(bodyParser.text());
++  registerUnlockRoutes(app);
+   app.get('/', language, pages.index);
+   app.get('/config', function(req, res) {
+     res.json(clientConstants);
+@@ -109,7 +111,12 @@
+   app.get(`/api/metadata/:id${ID_REGEX}`, auth.hmac, require('./metadata'));
+   app.get('/api/filelist/:id([\\w-]{16})', auth.fxa, filelist.get);
+   app.post('/api/filelist/:id([\\w-]{16})', auth.fxa, filelist.post);
+-  app.post('/api/upload', auth.fxa, require('./upload'));
++  app.post(
++    '/api/upload',
++    (req, res, next) => (canUpload(req) ? next() : res.sendStatus(403)),
++    auth.fxa,
++    require('./upload')
++  );
+   app.post(`/api/delete/:id${ID_REGEX}`, auth.owner, require('./delete'));
+   app.post(`/api/password/:id${ID_REGEX}`, auth.owner, require('./password'));
+   app.post(
+--- a/server/routes/ws.js
++++ b/server/routes/ws.js
+@@ -5,12 +5,19 @@
+ const Limiter = require('../limiter');
+ const fxa = require('../fxa');
+ const { encryptedSize } = require('../../app/utils');
++const { canUpload } = require('../unlock');
+ 
+ const { Transform } = require('stream');
+ 
+ const log = mozlog('send.upload');
+ 
+ module.exports = function(ws, req) {
++  // see unlock.js
++  if (!canUpload(req)) {
++    ws.send(JSON.stringify({ error: 403 }));
++    return ws.close();
++  }
++
+   let fileStream;
+   let eofReceived = false;
+   let cancelled = false;
+--- a/server/unlock.js
++++ b/server/unlock.js
+@@ -0,0 +1,134 @@
++const crypto = require('crypto');
++const express = require('express');
++const net = require('net');
++
++// Only vpn clients and browsers that entered UNLOCK_KEY at /unlock can upload, downloads stay public.
++// Without UNLOCK_KEY only the vpn can upload.
++
++const COOKIE = 'send_unlock';
++const key = process.env.UNLOCK_KEY || null;
++
++const vpn = new net.BlockList();
++for (const cidr of (process.env.UPLOAD_CIDRS || '').split(',').filter(Boolean)) {
++  const [address, prefix] = cidr.trim().split('/');
++  vpn.addSubnet(address, parseInt(prefix, 10), 'ipv4');
++}
++
++const sha256 = data => crypto.createHash('sha256').update(data).digest();
++
++// the cookie holds a hash derived from the key, never the key itself
++const token = key
++  ? crypto.createHmac('sha256', key).update('send-unlock-v1').digest('hex')
++  : null;
++
++// whoever connected to traefik, it always appends that last, earlier entries can be faked by the visitor
++function proxyPeer(req) {
++  const last = (req.headers['x-forwarded-for'] || '').split(',').pop().trim();
++  return last.replace(/^::ffff:/i, '');
++}
++
++function onVpn(req) {
++  const peer = proxyPeer(req);
++  return net.isIPv4(peer) && vpn.check(peer, 'ipv4');
++}
++
++function hasCookie(req) {
++  if (!token) return false;
++  const match = new RegExp(`(?:^|;\\s*)${COOKIE}=([0-9a-f]{64})(?:;|$)`).exec(
++    req.headers.cookie || ''
++  );
++  return (
++    !!match && crypto.timingSafeEqual(Buffer.from(match[1]), Buffer.from(token))
++  );
++}
++
++const canUpload = req => onVpn(req) || hasCookie(req);
++
++// cloudflare's header only counts when the request came through the local tunnel
++function clientIp(req) {
++  const peer = proxyPeer(req);
++  const local = peer === '127.0.0.1' || peer === '::1';
++  return (local && req.headers['cf-connecting-ip']) || peer;
++}
++
++const page = message => `<!doctype html>
++<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
++<title>Unlock Send</title>
++<style>
++body{font-family:system-ui,sans-serif;display:flex;min-height:100vh;align-items:center;justify-content:center;margin:0;background:#f4f4f4;color:#222}
++form{background:#fff;padding:2rem;border-radius:12px;box-shadow:0 2px 12px #0002;width:min(90vw,22rem)}
++input,button{width:100%;box-sizing:border-box;padding:.7rem;margin-top:.8rem;font-size:1rem}
++p{margin:.5rem 0 0}
++</style></head><body>
++<form method="post" action="/unlock">
++<h2>Unlock uploads</h2>
++<p>Only needed to upload, download links work without it.</p>
++${message ? `<p><b>${message}</b></p>` : ''}
++<input type="password" name="password" placeholder="Password" autocomplete="current-password" autofocus required>
++<button type="submit">Unlock</button>
++</form></body></html>`;
++
++function registerUnlockRoutes(app) {
++  // 10 wrong passwords per 15 minutes for each ip
++  const failures = new Map();
++  const windowMs = 15 * 60 * 1000;
++  const maxFailures = 10;
++
++  const send = (res, status, message) => {
++    res
++      .status(status)
++      .set({
++        'Cache-Control': 'no-store',
++        'Content-Security-Policy':
++          "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'"
++      })
++      .type('html')
++      .send(page(message));
++  };
++
++  // the upload page is useless without access
++  app.get(['/', '/login'], (req, res, next) =>
++    canUpload(req) ? next() : res.redirect(302, '/unlock')
++  );
++
++  app.get('/unlock', (req, res) => {
++    send(res, 200, canUpload(req) ? 'This device can already upload.' : '');
++  });
++
++  app.post(
++    '/unlock',
++    express.urlencoded({ extended: false, limit: '1kb' }),
++    (req, res) => {
++      const now = Date.now();
++      const ip = clientIp(req);
++      for (const [k, v] of failures) if (v.until <= now) failures.delete(k);
++
++      const entry = failures.get(ip) || { count: 0, until: now + windowMs };
++      if (entry.count >= maxFailures) {
++        return send(res, 429, 'Too many attempts, try again later.');
++      }
++
++      const password =
++        req.body && typeof req.body.password === 'string'
++          ? req.body.password
++          : '';
++      if (!key || !crypto.timingSafeEqual(sha256(password), sha256(key))) {
++        entry.count++;
++        failures.set(ip, entry);
++        return send(res, 401, 'Wrong password.');
++      }
++
++      failures.delete(ip);
++      res.cookie(COOKIE, token, {
++        maxAge: 365 * 24 * 60 * 60 * 1000,
++        httpOnly: true,
++        secure: true,
++        sameSite: 'lax',
++        path: '/'
++      });
++      res.redirect(303, '/');
++    }
++  );
++}
++
++module.exports = { canUpload, registerUnlockRoutes };

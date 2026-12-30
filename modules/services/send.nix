@@ -17,6 +17,28 @@ let
   cfg = config.modules.services.send;
   port = lib.my.ports.send;
   redisPort = lib.my.ports.sendRedis;
+
+  secretsDir = "/var/lib/send-secrets";
+  generatedFile = "${secretsDir}/secrets.env";
+  envFile = if cfg.unlockEnvFile != null then cfg.unlockEnvFile else generatedFile;
+
+  # adds the /unlock page and the upload check
+  # only touches server js, so patch the cached build instead of rebuilding everything
+  package =
+    pkgs.runCommand "send-unlock-${pkgs.send.version}"
+      {
+        nativeBuildInputs = [ pkgs.makeWrapper ];
+        meta.mainProgram = "send";
+      }
+      ''
+        mkdir -p $out/lib/node_modules
+        cp -r ${pkgs.send}/lib/node_modules/send $out/lib/node_modules/
+        chmod -R u+w $out
+        patch -p1 -d $out/lib/node_modules/send < ${./send-unlock.patch}
+        makeWrapper ${lib.getExe pkgs.nodejs} $out/bin/send \
+          --add-flags $out/lib/node_modules/send/server/bin/prod.js \
+          --set NODE_ENV production
+      '';
 in
 {
   options.modules.services.send = {
@@ -25,6 +47,20 @@ in
       type = types.str;
       default = "send.andrecadete.com";
       description = "Public hostname of send";
+    };
+    vpnDomain = mkOption {
+      type = types.str;
+      default = "send.${config.networking.hostName}.andrecadete.com";
+      description = "Hostname resolving to the vpn ip so uploads need no password through it";
+    };
+    unlockEnvFile = mkOption {
+      type = types.nullOr types.path;
+      default = null;
+      example = "/run/agenix/sendEnv";
+      description = ''
+        Env file containing UNLOCK_KEY=<password>, a random one is generated into ${generatedFile} when null.
+        Only browsers that entered it at /unlock, or vpn clients, can upload, see send-unlock.patch.
+      '';
     };
     maxFileSize = mkOption {
       type = types.ints.positive;
@@ -41,13 +77,43 @@ in
   config = mkIf cfg.enable {
     services.send = {
       enable = true;
-      inherit port;
+      inherit port package;
+      environmentFile = envFile;
       baseUrl = "https://${cfg.domain}";
       redis.port = redisPort;
       environment = {
         CUSTOM_TITLE = cfg.title;
+        UPLOAD_CIDRS = "192.168.100.0/24";
         MAX_FILE_SIZE = cfg.maxFileSize;
+        MAX_EXPIRE_SECONDS = 31536000; # 1 year
+        MAX_DOWNLOADS = 1000000;
+        EXPIRE_TIMES_SECONDS = "300,3600,86400,604800,2592000,31536000,9999999999999";
+        DOWNLOAD_COUNTS = "1,2,5,20,100,1000,10000,999999999";
       };
+    };
+
+    systemd.services.send = mkIf (cfg.unlockEnvFile == null) {
+      requires = [ "send-secrets.service" ];
+      after = [ "send-secrets.service" ];
+    };
+
+    # without unlockEnvFile the password is generated once, read it with: sudo cat ${generatedFile}
+    systemd.services.send-secrets = mkIf (cfg.unlockEnvFile == null) {
+      description = "Generate the send unlock password";
+      wantedBy = [ "multi-user.target" ];
+      before = [ "send.service" ];
+      serviceConfig = {
+        Type = "oneshot";
+        RemainAfterExit = true;
+        StateDirectory = "send-secrets";
+        StateDirectoryMode = "0700";
+        UMask = "0077";
+      };
+      script = ''
+        if [ ! -f ${generatedFile} ]; then
+          printf 'UNLOCK_KEY=%s\n' "$(${pkgs.openssl}/bin/openssl rand -hex 12)" > ${generatedFile}
+        fi
+      '';
     };
 
     # send never deletes files that expire by time, redis just forgets them (garbage maxxing in the big 26)
@@ -92,6 +158,11 @@ in
       {
         serverName = cfg.domain;
         inherit port;
+      }
+      {
+        serverName = cfg.vpnDomain;
+        inherit port;
+        nebulaOnly = true;
       }
     ];
 
