@@ -25,6 +25,7 @@
         # hiresti.enable = true;
       };
       # androidstudio.enable = true;
+      antigravity-hub.enable = true;
       archi.enable = true;
       camunda.enable = true;
       enterprise-architect.enable = true;
@@ -63,6 +64,7 @@
       };
     };
     shell = {
+      antigravity-cli.enable = true;
       claude-code.enable = true;
       direnv.enable = true;
       freebuff.enable = true;

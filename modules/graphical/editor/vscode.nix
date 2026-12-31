@@ -1,13 +1,15 @@
 {
   pkgs,
   config,
+  inputs,
   lib,
   vscodeAyuThemeDir,
   ...
 }:
 let
-  inherit (lib) mkEnableOption mkIf;
+  inherit (lib) mkEnableOption mkIf mkMerge;
   cfg = config.modules.graphical.editor.vscode;
+  antigravityCfg = config.modules.graphical.editor.antigravity;
 
   ayu-high-contrast = pkgs.vscode-utils.buildVscodeExtension {
     name = "ayu-high-contrast-themes";
@@ -81,86 +83,129 @@ let
     "terminal.integrated.cursorStyle" = "line";
     "terminal.integrated.cursorBlinking" = true;
   };
+
+  # used by both vscode and antigravity
+  sharedExtensions =
+    with pkgs.unstable.vscode-extensions;
+    [
+      # Nix
+      bbenoist.nix
+      jnoortheen.nix-ide
+
+      # env
+      mkhl.direnv
+      arrterian.nix-env-selector
+
+      # Java
+      redhat.java
+
+      # Python
+      ms-python.python
+      ms-python.black-formatter
+
+      # Rust
+      rust-lang.rust-analyzer
+
+      # direnv (loads project nix dev shells)
+
+      # PDFs
+      tomoki1207.pdf
+
+      # HEX editor
+      ms-vscode.hexeditor
+
+      # CSV colors
+      mechatroner.rainbow-csv
+
+      # Markdown
+      yzhang.markdown-all-in-one
+
+      # TO DO highlighter
+      gruntfuggly.todo-tree
+
+      # Git tools
+      eamodio.gitlens
+
+      # Themes
+      teabyii.ayu
+      # FranRuizSantaclara.high-contrast-theme
+
+      # Custom theme
+      ayu-high-contrast
+
+    ]
+    # Extensions not packaged in nixpkgs (lowercase)
+    ++ (with pkgs.nix-vscode-extensions.vscode-marketplace; [
+      # JSON formatter
+      meezilla.json
+
+      # Astro language support
+      astro-build.astro-vscode
+    ]);
+
+  # ms cpptools refuses to run outside of real vscode, so antigravity gets clangd
+  antigravitySettings = removeAttrs userSettings [ "C_Cpp.clang_format_fallbackStyle" ] // {
+    "[c]"."editor.defaultFormatter" = "llvm-vs-code-extensions.vscode-clangd";
+    "[cpp]"."editor.defaultFormatter" = "llvm-vs-code-extensions.vscode-clangd";
+    "clangd.path" = "${pkgs.unstable.clang-tools}/bin/clangd";
+    "clangd.arguments" = [ "--fallback-style=Google" ];
+  };
 in
 {
-  options.modules.graphical.editor.vscode.enable = mkEnableOption "vscode";
-
-  config = mkIf cfg.enable {
-    hm.programs.vscode = {
-      enable = true;
-      package = pkgs.unstable.vscode;
-      profiles.default = {
-        extensions =
-          with pkgs.unstable.vscode-extensions;
-          [
-            # Nix
-            bbenoist.nix
-            jnoortheen.nix-ide
-
-            # env
-            mkhl.direnv
-            arrterian.nix-env-selector
-
-            # Java
-            redhat.java
-            ms-vscode.cpptools
-
-            # Python
-            ms-python.python
-            ms-python.black-formatter
-
-            # Rust
-            rust-lang.rust-analyzer
-
-            # direnv (loads project nix dev shells)
-
-            # PDFs
-            tomoki1207.pdf
-
-            # HEX editor
-            ms-vscode.hexeditor
-
-            # CSV colors
-            mechatroner.rainbow-csv
-
-            # Markdown
-            yzhang.markdown-all-in-one
-
-            # TO DO highlighter
-            gruntfuggly.todo-tree
-
-            # Git tools
-            eamodio.gitlens
-
-            # Themes
-            teabyii.ayu
-            # FranRuizSantaclara.high-contrast-theme
-
-            # Custom theme
-            ayu-high-contrast
-
-          ]
-          # Extensions not packaged in nixpkgs (lowercase)
-          ++ (with pkgs.nix-vscode-extensions.vscode-marketplace; [
-            # JSON formatter
-            meezilla.json
-
-            # Astro language support
-            astro-build.astro-vscode
-          ]);
-        # inherit userSettings;
-      };
-    };
-
-    hm.home.activation.vscodeSettings = {
-      after = [ "writeBoundary" ];
-      before = [ ];
-      data = ''
-        userDir=~/.config/Code/User
-        rm -f $userDir/settings.json
-        cat ${pkgs.writeText "vscode-settings" (builtins.toJSON userSettings)} | ${pkgs.jq}/bin/jq > $userDir/settings.json
-        chmod +w $userDir/settings.json
-      '';
-    };
+  options.modules.graphical.editor = {
+    vscode.enable = mkEnableOption "vscode";
+    antigravity.enable = mkEnableOption "Google Antigravity IDE with the vscode themes and extensions";
   };
+
+  config = mkMerge [
+    (mkIf cfg.enable {
+      hm.programs.vscode = {
+        enable = true;
+        package = pkgs.unstable.vscode;
+        profiles.default = {
+          extensions = sharedExtensions ++ [ pkgs.unstable.vscode-extensions.ms-vscode.cpptools ];
+          # inherit userSettings;
+        };
+      };
+
+      hm.home.activation.vscodeSettings = {
+        after = [ "writeBoundary" ];
+        before = [ ];
+        data = ''
+          userDir=~/.config/Code/User
+          rm -f $userDir/settings.json
+          cat ${pkgs.writeText "vscode-settings" (builtins.toJSON userSettings)} | ${pkgs.jq}/bin/jq > $userDir/settings.json
+          chmod +w $userDir/settings.json
+        '';
+      };
+    })
+
+    (mkIf antigravityCfg.enable {
+      home-manager.sharedModules = [
+        (import "${inputs.home}/modules/programs/vscode/mkVscodeModule.nix" {
+          modulePath = [
+            "programs"
+            "antigravity-ide"
+          ];
+          name = "Antigravity IDE";
+          packageName = "antigravity-ide";
+          nameShort = "Antigravity IDE";
+          dataFolderName = ".antigravity-ide"; # hm's wasn't updated yet
+          skipVersionCheck = true;
+        })
+      ];
+
+      hm.programs.antigravity-ide = {
+        enable = true;
+        package = pkgs.unstable.antigravity-ide;
+        profiles.default = {
+          extensions = sharedExtensions ++ [
+            pkgs.unstable.vscode-extensions.llvm-vs-code-extensions.vscode-clangd
+          ];
+          userSettings = antigravitySettings;
+          mutableUserSettings = true;
+        };
+      };
+    })
+  ];
 }
