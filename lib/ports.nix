@@ -47,6 +47,7 @@
     nginxVisitorsSyslog = 18088;
     # traefik https entrypoint without the crowdsec bouncer (ctf challs), loopback only
     traefikChall = 18089;
+    localDdns = 18090;
 
     mc = 25565;
 

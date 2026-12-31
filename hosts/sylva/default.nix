@@ -19,6 +19,13 @@
     hardware.oracle.enable = true;
     services = {
       ddns.enable = true;
+      local-ddns.server = {
+        enable = true;
+        devices = {
+          calidor = "192.168.100.3";
+          favilla = "192.168.100.5";
+        };
+      };
       dnscrypt.enable = true;
       minecraftBackup = {
         enable = true;
