@@ -48,6 +48,7 @@
     };
     services = {
       dnscrypt.enable = true;
+      local-ddns.client.enable = true;
       monitor.uptimewire.enable = true;
       nebula.enable = true;
       openvpn.enable = true;

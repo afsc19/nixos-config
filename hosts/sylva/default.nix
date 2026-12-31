@@ -24,6 +24,7 @@
         devices = {
           calidor = "192.168.100.3";
           favilla = "192.168.100.5";
+          zen = "192.168.100.2";
         };
       };
       dnscrypt.enable = true;
