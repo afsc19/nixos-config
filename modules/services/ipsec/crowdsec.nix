@@ -72,12 +72,6 @@ in
           journalctl_filter = [ "_SYSTEMD_UNIT=sshd.service" ];
           labels.type = "syslog";
         }
-        {
-          source = "appsec";
-          listen_addr = "127.0.0.1:${toString lib.my.ports.crowdsecAppSec}";
-          appsec_configs = [ "crowdsecurity/appsec-default" ];
-          labels.type = "appsec";
-        }
       ]
       ++ optionals nginxEnabled [
         # nginx if enabled
@@ -95,6 +89,12 @@ in
           source = "file";
           filenames = [ "/var/log/traefik/access.log" ];
           labels.type = "traefik";
+        }
+        {
+          source = "appsec";
+          listen_addr = "127.0.0.1:${toString lib.my.ports.crowdsecAppSec}";
+          appsec_configs = [ "crowdsecurity/appsec-default" ];
+          labels.type = "appsec";
         }
       ];
     };
