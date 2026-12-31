@@ -40,6 +40,10 @@
           }
         ];
       };
+      virtualhere-server = {
+        enable = true;
+        allowedHosts = [ "local.calidor.andrecadete.com" ];
+      };
     };
     shell = {
       git.enable = true;

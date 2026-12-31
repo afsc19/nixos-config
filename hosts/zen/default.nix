@@ -56,6 +56,10 @@
         mountPoint = "OneDrive";
         remoteName = "onedrive"; # This must match secrets/personal/rclone
       };
+      virtualhere-server = {
+        enable = true;
+        allowedHosts = [ "local.calidor.andrecadete.com" ];
+      };
     };
     shell = {
       claude-code.enable = true;

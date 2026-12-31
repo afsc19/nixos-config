@@ -20,6 +20,7 @@
     prometheusCrowdsec = 6060;
     crowdsecLAPI = 7421;
     crowdsecAppSec = 7422;
+    virtualhere = 7575;
     komodoPeriphery = 8120;
     prometheusServer = 9090;
     cockpit = 9091;
