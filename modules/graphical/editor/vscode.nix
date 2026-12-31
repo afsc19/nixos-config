@@ -85,9 +85,7 @@ let
   };
 
   # used by both vscode and antigravity
-  sharedExtensions =
-    with pkgs.unstable.vscode-extensions;
-    [
+  sharedExtensions = with pkgs.unstable.vscode-extensions; [
       # Nix
       bbenoist.nix
       jnoortheen.nix-ide
@@ -136,11 +134,53 @@ let
     ]
     # Extensions not packaged in nixpkgs (lowercase)
     ++ (with pkgs.nix-vscode-extensions.vscode-marketplace; [
+      # KDL syntax
+      kdl-org.kdl
+
+      # Python indentation
+      kevinrose.vsc-python-indent
+
       # JSON formatter
       meezilla.json
 
       # Astro language support
       astro-build.astro-vscode
+    ]);
+
+  # vscode only, some of the microsoft ones don't work in forks like antigravity
+  vscodeExtensions = with pkgs.unstable.vscode-extensions; [
+      # Claude
+      anthropic.claude-code
+
+      # C/C++
+      ms-vscode.cpptools
+      ms-vscode.cpptools-extension-pack
+      ms-vscode.cmake-tools
+      ms-vscode.makefile-tools
+
+      # Python
+      ms-python.debugpy
+      ms-python.vscode-pylance
+      ms-python.vscode-python-envs
+
+      # Jupyter
+      ms-toolsai.jupyter
+      ms-toolsai.jupyter-keymap
+      ms-toolsai.jupyter-renderers
+      ms-toolsai.vscode-jupyter-cell-tags
+      ms-toolsai.vscode-jupyter-slideshow
+
+      # PowerShell
+      ms-vscode.powershell
+
+      # Live preview and collab
+      ms-vscode.live-server
+      ms-vsliveshare.vsliveshare
+    ]
+    ++ (with pkgs.nix-vscode-extensions.vscode-marketplace; [
+      # C/C++ extras
+      ms-vscode.cpp-devtools
+      ms-vscode.cpptools-themes
     ]);
 
   # ms cpptools refuses to run outside of real vscode, so antigravity gets clangd
@@ -163,7 +203,7 @@ in
         enable = true;
         package = pkgs.unstable.vscode;
         profiles.default = {
-          extensions = sharedExtensions ++ [ pkgs.unstable.vscode-extensions.ms-vscode.cpptools ];
+          extensions = sharedExtensions ++ vscodeExtensions;
           # inherit userSettings;
         };
       };
