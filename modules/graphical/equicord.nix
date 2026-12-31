@@ -31,7 +31,19 @@ in
 
           # FIXME TEMP phoenix patch wasn't working except on dev or without clientMod (21/12/2026)
           clientMod = null;
-          package = inputs.nixcord.packages.${pkgs.stdenv.hostPlatform.system}.discord-phoenix-development;
+          # niri's restricted socket (niri 26.12) stops discord from grabbing ctrl+` globally, which broke the vscode terminal shortcut as of 31/12/2026
+          package =
+            inputs.nixcord.packages.${pkgs.stdenv.hostPlatform.system}.discord-phoenix-development.overrideAttrs
+              (old: {
+                preFixup = ''
+                  gappsWrapperArgs+=(--run ${lib.escapeShellArg ''
+                    if [ -n "$WAYLAND_DISPLAY" ] && [ -S "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY-restricted" ]; then
+                      export WAYLAND_DISPLAY="$WAYLAND_DISPLAY-restricted"
+                    fi
+                  ''})
+                ''
+                + old.preFixup;
+              });
         };
       };
       config = {
